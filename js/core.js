@@ -420,6 +420,8 @@ async function sync() {
       M.fullCheck = 1;
       M.inboxDone = (M.inboxDone || []).filter((a) => !taken.some((b) => b.id === a.id));
       if ((res.changes || {}).inbox) await takeWidgetInbox(res.changes.inbox);
+      // Rejected widget records make no put() (and so no quick sync): clear them from the inbox now too.
+      if ((M.inboxDone || []).length) scheduleSync(400);
       M.schedSent = schText;
       if (res.requests) { M.requests = res.requests; applyAnswers(); }
       if (res.me && M.user) M.user = Object.assign({}, M.user, res.me);

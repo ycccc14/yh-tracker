@@ -573,10 +573,28 @@ function settingsScreen() {
       <button class="item" data-a="export"><span class="bubble">📤</span><span class="grow"><span class="title">Export to a spreadsheet file</span><span class="meta">All records as CSV</span></span>${icon('download')}</button>
     </section>
     ${CFG.demo ? '' : accountSection()}
+    <section class="card flush"><button class="item" data-a="share-app"><span class="bubble">💚</span><span class="grow"><span class="title">Tell a friend</span>
+      <span class="meta">Send them the link. They’ll need an invite code from YC.</span></span>${icon('next')}</button></section>
     <section class="card flush"><button class="item" data-a="sign-out"><span class="bubble">🚪</span><span class="grow"><span class="title danger-text">${CFG.demo ? 'Clear the preview data' : 'Sign out on this phone'}</span>
       <span class="meta">${CFG.demo ? 'Removes the sample data from this phone.' : 'Your data stays backed up online.'}</span></span></button></section>
     <p class="muted tiny center-text">My Tracker v2 · ${esc(CFG.build || 'dev')}${CFG.demo ? ' · preview' : ''}</p>`;
 }
+
+// Settings ▸ Tell a friend: the app's link (the real one, also from the preview), shared or copied.
+// Only the link and a fixed message: nothing of hers. Android's WebView has no share sheet, so it copies.
+function shareAppText() {
+  const url = new URL('./', location.href).href.replace('/yh-tracker-preview/', '/yh-tracker/');
+  return { url, text: 'I keep track of my money with My Tracker: bank accounts, budgets and bill reminders. Ask YC for an invite code, then open:' };
+}
+actions['share-app'] = async () => {
+  const s = shareAppText();
+  try {
+    if (navigator.share) { await navigator.share({ title: 'My Tracker', text: s.text, url: s.url }); return; }
+  } catch (e) {
+    if (e.name === 'AbortError') return;
+  }
+  copyText(s.text + ' ' + s.url, 'Link copied ✓ Paste it in a chat');
+};
 
 // Settings ▸ Notifications: on/off and a test.
 // Under App lock: Face ID on iPhone, fingerprint or face on Android (main.js), when this phone can do it.

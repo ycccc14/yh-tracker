@@ -212,9 +212,10 @@ async function takeWidgetInbox(rows) {
   const key = await Crypt.dataKey(w.k);
   for (const row of rows) {
     if (row.deleted || !row.data) continue;
-    let entry;
-    try { entry = await Crypt.openJson(key, row.data); } catch (e) { console.error('Could not open a widget record', row.id); continue; }
-    const rec = entry.id === row.id ? recordFromWidget(entry) : null;
+    let entry = null;
+    // One that can't be opened never will be (same widget key): it makes no record, but is still cleared.
+    try { entry = await Crypt.openJson(key, row.data); } catch (e) { console.warn('Could not open a widget record (cleared)', row.id); }
+    const rec = entry && entry.id === row.id ? recordFromWidget(entry) : null;
     if (rec && !S.transactions[rec.id]) put('transactions', rec);
     M.inboxDone = (M.inboxDone || []).concat({ id: row.id, updatedAt: row.updatedAt + 1, deleted: true, data: '' });
   }
