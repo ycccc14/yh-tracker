@@ -73,14 +73,22 @@
 /* Text never spills out of its box: long words break, columns can't grow past the screen,
    names shorten with "…" (.ellipsis), and amounts may wrap inside small boxes. */
 * { box-sizing: border-box; }
-html { background: var(--bg); -webkit-text-size-adjust: 100%; touch-action: manipulation; } /* no double-tap zoom anywhere (children can only narrow it); pinch zoom still works */
+html { background: var(--bg); -webkit-text-size-adjust: 100%; }
+/* Feels like an app, not a web page: no zoom at all (double tap or pinch; set on every element because iPhone doesn't
+   always pass it down, and js/ui.js also stops the pinch gesture), no selecting words, no long-press menus, no dragging
+   pictures, no focus ring after a tap. Typing boxes still select and edit text. */
+* { touch-action: pan-x pan-y; }
+body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+input, textarea, select, [contenteditable] { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+img { -webkit-user-drag: none; }
+:focus:not(:focus-visible) { outline: none; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.4 var(--font); -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent; overscroll-behavior-y: none; overflow-wrap: anywhere; }
 h1, h2, h3, p { margin: 0; }
 h1 { font-size: 28px; letter-spacing: -.02em; line-height: 1.15; }
 h2 { font-size: 18px; letter-spacing: -.01em; }
 button, input, select, textarea { font: inherit; color: inherit; }
-button { touch-action: manipulation; cursor: pointer; text-align: inherit; }
+button { touch-action: pan-x pan-y; cursor: pointer; text-align: inherit; }
 input, select, textarea { font-size: 16px; } /* 16px stops iPhone zooming in on focus */
 [hidden] { display: none !important; }
 svg.i { width: 22px; height: 22px; display: block; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -564,7 +572,7 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
   -webkit-backdrop-filter: var(--lg-blur); backdrop-filter: var(--lg-blur);
   box-shadow: var(--lg-hl), 0 10px 30px rgba(30, 40, 20, .16), 0 1px 3px rgba(0, 0, 0, .08); }
 :root[data-mode="dark"] .tabbar { background: var(--lg-sheen), rgba(30, 34, 30, .55); box-shadow: var(--lg-hl), 0 10px 30px rgba(0, 0, 0, .5); }
-.tab { border-radius: 999px; color: var(--ink-2); }
+.tab { border-radius: 999px; color: var(--ink-2); z-index: 1; } /* above the sliding pill, so words and icons stay visible */
 .tab.on { color: var(--accent); background: var(--lg-sheen), var(--lg-thumb); box-shadow: inset 0 1px 0 #fff, 0 2px 8px rgba(40, 60, 20, .12); }
 :root[data-mode="dark"] .tab.on { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22); }
 .fab { border-radius: 50%; background: var(--lg-sheen), var(--brand);
@@ -594,12 +602,14 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 .fab:active { transform: scale(.9); transition-duration: .12s; }
 .tap-card:active, button.card:active { transform: scale(.985); transition-duration: .15s; }
 .wcard:active { transform: translateY(-3px) scale(1.01); transition-duration: .15s; }
+/* the words and icon fade to their new colour while the pill slides in */
+.tab, .seg button { transition: transform .45s var(--spring), color .35s ease; }
 /* the chosen option swells a little under the finger, as glass lifts into a lens */
 .seg button:active, .tab:active { transform: scale(1.08); transition-duration: .18s; }
 /* page changes keep the app's own quick fade: a staggered rise over glass layers made taps several times slower */
 /* the sliding pill (drawn by js/motion.js) */
 .mo-thumb { position: absolute; z-index: 0; pointer-events: none; will-change: transform; }
-.mo-hold { background: transparent !important; box-shadow: none !important; transition: none !important; }
+.mo-hold { background: transparent !important; box-shadow: none !important; transition-property: transform, color !important; }
 
 @media (prefers-reduced-motion: reduce) {
   .btn, .icon-btn, .chip, .cat, .keypad button, .pin-pad button, .tab, .fab, .seg button, .tap-card, .wcard, button.card, #toast, .sheet { transition: none; }

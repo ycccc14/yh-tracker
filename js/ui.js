@@ -52,6 +52,12 @@ document.addEventListener('input', (e) => {
   if (el && actions[el.dataset.input]) actions[el.dataset.input](el, e);
 });
 
+// ============================== app feel ==============================
+// No zooming, like a real app. iPhone ignores "no zoom" in the page settings, so its pinch gesture is stopped here
+// (these events only fire for two-finger gestures, so scrolling and taps are untouched); app.css stops double tap.
+['gesturestart', 'gesturechange', 'gestureend'].forEach((t) => document.addEventListener(t, (e) => e.preventDefault(), { passive: false }));
+document.addEventListener('dblclick', (e) => e.preventDefault());
+
 // ============================== toast ==============================
 let toastTimer = 0;
 function toast(msg, ms) {

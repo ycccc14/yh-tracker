@@ -28,12 +28,12 @@
     group.appendChild(thumb);
     on.classList.add('mo-hold');
     const from = `translate(${was.x - now.x}px,${was.y - now.y}px) scale(${was.w / now.w},${was.h / now.h})`;
-    const anim = thumb.animate([{ transform: from }, { transform: 'none' }], { duration: 340, easing: 'cubic-bezier(.25, .9, .3, 1)' });
+    const anim = thumb.animate([{ transform: from }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.32, .72, 0, 1)' });
     let ended = false;
     const done = () => { if (ended) return; ended = true; on.classList.remove('mo-hold'); thumb.remove(); };
     anim.onfinish = done;
     anim.oncancel = done;
-    setTimeout(done, 650);
+    setTimeout(done, 750);
   }
 
   function run() {
